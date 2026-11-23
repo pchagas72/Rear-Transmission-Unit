@@ -1,13 +1,11 @@
-# RTU — arquitetura (firmware definitivo)
+# RTU — arquitetura (firmware de produto)
 
-Path de build (ASCII, IDF 6.1): `firmware/comunicacao/rtu/`  
-(symlink legado: `firmware/comunicação/Rear Transmission Unit` → este diretório).
+Repositório: `Rear-Transmission-Unit` (ESP-IDF 6.1).  
+Desenvolvimento experimental: `Mangue-Baja-Nacional-2027/firmware/comunicacao/rtu`.
 
-Pinagem de trabalho: **`connections.md`** (`board_pins.h`).
-Lacunas ESP32 (A7670 RXD=GPIO35 input-only): ver `relatorio_hw_connections.md`. SD CS=18.
-Pacote LoRa/SD: `firmware/shared/telemetry_packets.h`.
+Pinagem: **`connections.md`** / `board_pins.h` (PCB comunicação nacional).
 **Sem GPS nesta placa** — posição/velocidade GPS, se existirem no pacote, vêm
-via CAN da FCU. UART1 é do A7670.
+via CAN da FCU. UART1 é do A7670 (stub).
 
 ---
 
@@ -43,7 +41,7 @@ Rear Transmission Unit/
 │   └── CMakeLists.txt
 └── components/
     ├── board/include/
-    │   ├── board_pins.h           ← GPIOs = min_diff (fonte única)
+    │   ├── board_pins.h           ← GPIOs PCB nacional (fonte única)
     │   └── can_ids.h
     ├── can_mgmt/                  ← TWAI + car_state_t
     ├── ebyte_e32/                 ← UART2 + M0/M1/AUX
@@ -51,7 +49,7 @@ Rear Transmission Unit/
     └── a7670_mqtt/                ← stub (UART1 pinos reservados)
 ```
 
-Shared: `../../../shared` (`telemetry_packets.h`, `headlight_cmd.h`, …).
+Shared: `shared/` (`telemetry_packets.h`, `rtu_cmd_protocol.h`, `headlight_cmd.h`).
 
 ---
 
@@ -88,12 +86,12 @@ FCU/RCU link-down ⇒ **limp** (flags no pacote), continua LoRa.
 
 | Função | GPIO |
 |---|---|
-| LoRa TX/RX (ESP) | 16 / 4 |
-| LoRa M0 / M1 / AUX | 15 / 17 / 5 |
-| A7670 TX/RX (ESP) | **35** / 34 (TX=35 inválido no WROOM) |
-| SD MISO/MOSI/CLK/CS | 19 / 22 / 21 / **18** |
-| CAN RX/TX | 14 / 27 |
-| LED | 2 |
+| LoRa TX/RX (ESP → E32 / ← E32) | 17 / 16 |
+| LoRa M0 / M1 / AUX | 18 / 5 / 4 |
+| A7670 TX/RX (ESP) | 26 / 32 |
+| SD MISO/MOSI/CLK/CS | 19 / 22 / 21 / 23 |
+| CAN TX/RX | 27 / 14 |
+| LED CAN / LED SD | 2 / 25 |
 
 ---
 
@@ -107,9 +105,8 @@ FCU/RCU link-down ⇒ **limp** (flags no pacote), continua LoRa.
 
 ## 6. Ainda aberto
 
-1. VCC / EN do A7670 no HW
-2. Remap A7670 RXD (não GPIO35; **não** GPIO18 — ocupado pelo SD CS)
-3. Migrar `can_ids` para numeração nova (`ids_can.md`) em lockstep com FCU/RCU
-4. MQTT: mesmo binário 52 B ou JSON?
-5. Comandos MQTT = mesmo frame binário do LoRa (`rtu_cmd_protocol.h`)?
-6. Self-check: exigir SD? (hoje **não**)
+1. Driver AT/MQTT do A7670 (pinos já alinhados à PCB; EN ainda NC)
+2. Migrar `can_ids` para numeração nova (`ids_can.md`) em lockstep com FCU/RCU
+3. MQTT: mesmo binário 52 B ou JSON?
+4. Comandos MQTT = mesmo frame binário do LoRa (`rtu_cmd_protocol.h`)?
+5. Self-check: exigir SD? (hoje **não**)

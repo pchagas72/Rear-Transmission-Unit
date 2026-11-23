@@ -1,47 +1,47 @@
 # Rear Transmission Unit Connections
 
-Main telemetry and datalogging unit.
+Main telemetry and datalogging unit — firmware de produto.
 
-> **Firmware ativo:** `board_pins.h` segue este documento.  
-> Lacunas ESP32-WROOM-32 (validação bancada): A7670 `RXD`→GPIO35 é *input-only*
-> (ESP não TX). SD CS = **GPIO18** (bancada). Detalhes: `relatorio_hw_connections.md`.
+> **Fonte de pinagem:** `components/board/include/board_pins.h` (PCB comunicação nacional).  
+> Sem GPS local (vem da FCU). UART1 = A7670 via TXS0108. A7670 ainda stub no FW.
 
 ## Components and connections
-LoRa ebyte E32 module for radio telemetry.
-GPRS A7670SA module for celular telemetry through MQTT.
-SD module for datalogging.
-- LoRa (Ebyte E32)
-    - M0  => ESP32 (GPIO_15) 
-    - M1  => ESP32 (GPIO_17) 
-    - AUX => ESP32 (GPIO_05)
-    - RX  => ESP32 (GPIO_16)
-    - TX  => ESP32 (GPIO_04)
-    - VCC => ESP32 (ESP_VIN)
-    - GND => ESP32 (ESP_GND)
-- GPRS (A7670SA)
-    - 1 (VCC)   => ?
-    - 2 (GND)   => ESP32 (ESP_GND)
-    - 3 (TXD)   => LLC (TX_A1 -> TX_B1) => ESP32 (GPIO_34)
-    - 4 (RXD)   => LLC (RX_A2 -> RX_B2) => ESP32 (GPIO_35)
-    - 5 (3.8EN) => ESP32 (None)
-    - 6 (NET)   => ESP32 (None)
-    - 7 (DTR)   => ESP32 (None)
-- SD (Generic 3.3v SPI-SD module)
-    - MISO => ESP32 (GPIO_19)
-    - MOSI => ESP32 (GPIO_22)
-    - CLK  => ESP32 (GPIO_21)
-    - CS   => ESP32 (GPIO_18)
-    - VCC  => ESP32 (ESP_3v3)
-    - GND  => ESP32 (ESP_GND)
-- CAN transceptor (SN65HVD230)
-    - RX  => ESP32 (GPIO_14)
-    - TX  => ESP32 (GPIO_27)
-    - GND => ESP32 (ESP_GND)
-    - VCC => ESP32 (ESP_3v3)
+
+- LoRa (Ebyte E32) — VCC **5 V**
+    - M0  => ESP32 GPIO**18**
+    - M1  => ESP32 GPIO**5**
+    - AUX => ESP32 GPIO**4**
+    - RXD => ESP32 GPIO**17** (net `RXLora`, via R8)
+    - TXD => ESP32 GPIO**16** (net `TXLora`, via R9)
+    - VCC => +5V
+    - GND => GND
+- GPRS (A7670SA) — via TXS0108 1.8↔3.3
+    - 1 (VCC)   => +5V
+    - 2 (GND)   => GND
+    - 3 (TXD)   => LLC → ESP32 GPIO**32** (net `TXGPRS`)
+    - 4 (RXD)   => LLC → ESP32 GPIO**26** (net `RXGPRS`)
+    - 5 (3.8EN) => NC
+    - 6 (NET)   => NC
+    - 7 (DTR)   => NC
+- SD (SPI) — VCC **3.3 V**
+    - MISO => ESP32 GPIO**19**
+    - MOSI => ESP32 GPIO**22**
+    - CLK  => ESP32 GPIO**21**
+    - CS   => ESP32 GPIO**23**
+    - VCC  => +3.3V
+    - GND  => GND
+- CAN (TJA1050) — VCC **5 V**
+    - TXD => ESP32 GPIO**27**
+    - RXD => ESP32 GPIO**14**
+    - CANH / CANL => barramento
+    - S => GND (via R7)
+- LEDs
+    - D1 (DebugLed)   => ESP32 GPIO**2**
+    - D2 (DebugLedSD) => ESP32 GPIO**25**
 
 ## Main components and bridges
-This is where the connections go to.
-- Logic Level Converter (WCMCU-0108)
-    - VA => 1.8v font
-    - VB => 3.3 font
-- ESP32 (Wroom-32)
+
+- Logic Level Converter (TXS0108e / U8)
+    - VA => 1.8 V (lado A7670)
+    - VB => 3.3 V (lado ESP)
+- ESP32 (WROOM-32D / U5)

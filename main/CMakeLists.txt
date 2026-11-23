@@ -14,7 +14,7 @@ idf_component_register(
         "lora_rate.c"
     INCLUDE_DIRS
         "."
-        "../../../shared"
+        "../shared"
     REQUIRES
         board
         can_mgmt

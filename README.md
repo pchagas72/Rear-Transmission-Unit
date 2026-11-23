@@ -8,7 +8,7 @@ FCU / RCU ──CAN──► RTU ─┬─ SoftAP  Mangue-RTU  → http://192.16
                         └─ SD LOG*.BIN
 ```
 
-Pacote canônico: `firmware/shared/telemetry_packets.h` (**52 B**).  
+Pacote canônico: `shared/telemetry_packets.h` (**52 B**).  
 Pinos: `components/board/include/board_pins.h`. Docs extras: [`documentacao/`](documentacao/).
 
 ---
@@ -24,7 +24,7 @@ Pinos: `components/board/include/board_pins.h`. Docs extras: [`documentacao/`](d
 | FSM | Boot → Self-check → Running (+ limp se ECU/LoRa falhar) |
 | SNA | CVT/NTC inválidos → `-1` (UI mostra **SNA**) |
 
-**Fora do v1:** GPS local (vem da FCU); A7670 4G (stub — GPIO35 inválido p/ TX).
+**Fora do v1:** GPS local (vem da FCU); A7670 4G (stub — pinos alinhados à PCB).
 
 ---
 
@@ -43,7 +43,7 @@ Fonte: `board_pins.h` (ESP32-WROOM-32).
 
 Perfil rádio: ADD=`0000` · SPED=`0x1A` · CHAN=`0x06` · OPT=`0x44`
 
-### CAN (TWAI) — VCC = **3V3**
+### CAN (TWAI / TJA1050) — VCC = **5 V**
 
 | Sinal | GPIO |
 |-------|------|
@@ -62,8 +62,8 @@ Perfil rádio: ADD=`0000` · SPED=`0x1A` · CHAN=`0x06` · OPT=`0x44`
 |-----|------|
 | LED CAN (D1) | 2 |
 | LED LoRa/AUX (D2) | 25 |
-| A7670 RX ← modem | 34 |
-| A7670 TX → modem | 35 *(input-only — HW a remapear)* |
+| A7670 TX → modem RX | 26 |
+| A7670 RX ← modem TX | 32 |
 
 <!-- print: foto / diagrama da proto ou PCB -->
 ![Pinout / montagem](documentacao/prints/pinout.png)
